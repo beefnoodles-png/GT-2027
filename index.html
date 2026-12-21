@@ -120,7 +120,7 @@ header .brand svg{width:124px;height:auto;flex:none}
 <nav><button id="theme" title="切換至淺色模式" aria-label="切換至淺色模式"></button><button class="primary" id="export" data-icon="Download">下載 PNG</button></nav></header>
 <main><section id="stage">
 <canvas id="scene" aria-label="春聯卡磚模型，拖曳可旋轉，滾輪可縮放"></canvas>
-<div class="float views"><button id="view" data-icon="Orbit"><span id="angleName">斜視</span><i data-icon="ChevronDown"></i></button></div>
+<div class="float views"><button id="view" data-icon="Orbit"><span id="angleName">正面</span><i data-icon="ChevronDown"></i></button></div>
 <div id="viewMenu" hidden class="pop"></div>
 <div class="float zoom"><button id="minus" data-icon="Minus" title="縮小"></button><button id="percent" title="回到 100%">100%</button><button id="plus" data-icon="Plus" title="放大"></button><b></b><button id="fit" data-icon="Maximize" title="重設視角與縮放"></button></div>
 <div class="hint" id="hint"></div>
@@ -165,7 +165,7 @@ const blessings={leftText:"萬世",rightText:"景羊"};
 const typeOptions={wordSize:[100,50,150,'字體大小',1,'%'],wordGap:[37.5,22,46,'上下字距',.5,' mm'],wordOffset:[-0.5,-8,8,'左右位置',.5,' mm']};
 const typeDefaults=Object.fromEntries(Object.entries(typeOptions).map(([k,[v]])=>[k,v]));
 const def=()=>({...blessings,...typeDefaults,...silverDefaults,...risoDefaults,scheme:0,...stockDefaults(0),paperT:.4,paper:'#b5232b',ink:'#d6ae53',metal:true,foilTooth:63,press:32,tint:'#c4d4e5',shine:65,fold:100,explode:0,openLid:0,lower:true,upper:true,solid:true,labelMetal:true,labelColor:'#dab34d',dieMode:true,raised:false,D:die.D,r:die.r,hole:die.hole,margin:die.margin,w:80,h:135,t:5.9,gap:.35,depth:6.1048,lip:6.08,top:35.47,side:48.79,cardFormat:"idol",cw:55,ch:85,cy:14.3,slotW:64,slotH:89.7,slotY:14.3,lw:68,lh:20,ly:-52,crop:null,art:true,ref:'',refName:'',path:'',...Object.fromEntries(layers.map(k=>[k,{...fresh(),fit:['card','label'].includes(k)?'cover':'stretch'}]))});
-let s=def(),ui={flat:false,tab:0,expanded:null,zoom:1,yaw:-16,pitch:9,dx:0,dy:0,view:'斜視'},texture=null;
+let s=def(),ui={flat:false,tab:0,expanded:null,zoom:1,yaw:0,pitch:0,dx:0,dy:0,view:'正面'},texture=null;
 const invalidate=()=>{texture=null};
 function grad(c,x,y,X,Y,colors){let g=c.createLinearGradient(x,y,X,Y);colors.forEach((a,i)=>Array.isArray(a)?g.addColorStop(...a):g.addColorStop(i/(colors.length-1),a));return g}
 function box(c,x,y,w,h,r,fill,stroke,line=.25){c.beginPath();c.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)));if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}}
@@ -812,7 +812,7 @@ $('viewMenu').onclick=e=>{let b=e.target.closest('button');if(b)changeView(b.tex
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#view,#viewMenu'))$('viewMenu').hidden=true});
 function zoom(n){let a=clamp(n,.35,4);ui.dx*=a/ui.zoom;ui.dy*=a/ui.zoom;ui.zoom=a;tools();queue()}
 $('minus').onclick=()=>zoom(ui.zoom/1.15);$('plus').onclick=()=>zoom(ui.zoom*1.15);$('percent').onclick=()=>{ui.dx=ui.dy=0;zoom(1)};
-$('fit').onclick=()=>{zoom(1);changeView('斜視')};canvas.ondblclick=$('fit').onclick;
+$('fit').onclick=()=>{zoom(1);changeView('正面')};canvas.ondblclick=$('fit').onclick;
 canvas.onwheel=e=>{e.preventDefault();zoom(ui.zoom*Math.exp(-e.deltaY*.0018))};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,p:ui.flat||e.shiftKey||e.button===1}};
 canvas.onpointermove=e=>{
