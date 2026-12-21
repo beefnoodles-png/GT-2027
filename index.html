@@ -80,7 +80,11 @@ dialog{width:min(420px,94%);border:none;padding:24px;border-radius:17px;color:va
 .photoPick{display:flex;gap:12px;align-items:center;margin:12px 0 8px}
 .photoPick button{flex:1;min-height:46px;border:1px dashed var(--line);background:var(--raised,#f6f6f6);border-radius:9px;font-size:14px}
 .photoPick button:hover,.photoPick button:focus-visible{border-color:var(--red);color:var(--red)}
-.photoPick canvas{width:42px;height:64px;border-radius:5px}
+.photoPick canvas{max-width:74px;height:64px;width:auto;object-fit:contain;border-radius:5px}
+.cardDimensions select,.cardDimensions input{min-width:0;border:1px solid var(--line);border-radius:7px;padding:7px;background:var(--raised,#fafafa);color:var(--ink);font-size:13px}
+.cardDimensions select{max-width:75%}
+.cardDimensions .pair label{font-size:12px;color:var(--sub)}
+.cardDimensions input{display:block;width:100%;margin-top:4px;box-sizing:border-box}
 #panel .group{padding:17px 21px}
 #panel details summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
 #panel details+details{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
@@ -160,7 +164,7 @@ const silverDefaults={silverLabel:true,silverYellow:true,silverDensity:78,silver
 const blessings={leftText:"萬世",rightText:"景羊"};
 const typeOptions={wordSize:[100,50,150,'字體大小',1,'%'],wordGap:[37.5,22,46,'上下字距',.5,' mm'],wordOffset:[-0.5,-8,8,'左右位置',.5,' mm']};
 const typeDefaults=Object.fromEntries(Object.entries(typeOptions).map(([k,[v]])=>[k,v]));
-const def=()=>({...blessings,...typeDefaults,...silverDefaults,...risoDefaults,scheme:0,...stockDefaults(0),paperT:.4,paper:'#b5232b',ink:'#d6ae53',metal:true,foilTooth:63,press:32,tint:'#c4d4e5',shine:65,fold:100,explode:0,openLid:0,lower:true,upper:true,solid:true,labelMetal:true,labelColor:'#dab34d',dieMode:true,raised:false,D:die.D,r:die.r,hole:die.hole,margin:die.margin,w:80,h:135,t:5.9,gap:.35,depth:6.1048,lip:6.08,top:35.47,side:48.79,cw:55,ch:85,cy:14.3,slotW:64,slotH:89.7,slotY:14.3,lw:68,lh:20,ly:-52,crop:null,art:true,ref:'',refName:'',path:'',...Object.fromEntries(layers.map(k=>[k,{...fresh(),fit:['card','label'].includes(k)?'cover':'stretch'}]))});
+const def=()=>({...blessings,...typeDefaults,...silverDefaults,...risoDefaults,scheme:0,...stockDefaults(0),paperT:.4,paper:'#b5232b',ink:'#d6ae53',metal:true,foilTooth:63,press:32,tint:'#c4d4e5',shine:65,fold:100,explode:0,openLid:0,lower:true,upper:true,solid:true,labelMetal:true,labelColor:'#dab34d',dieMode:true,raised:false,D:die.D,r:die.r,hole:die.hole,margin:die.margin,w:80,h:135,t:5.9,gap:.35,depth:6.1048,lip:6.08,top:35.47,side:48.79,cardFormat:"idol",cw:55,ch:85,cy:14.3,slotW:64,slotH:89.7,slotY:14.3,lw:68,lh:20,ly:-52,crop:null,art:true,ref:'',refName:'',path:'',...Object.fromEntries(layers.map(k=>[k,{...fresh(),fit:['card','label'].includes(k)?'cover':'stretch'}]))});
 let s=def(),ui={flat:false,tab:0,expanded:null,zoom:1,yaw:-16,pitch:9,dx:0,dy:0,view:'斜視'},texture=null;
 const invalidate=()=>{texture=null};
 function grad(c,x,y,X,Y,colors){let g=c.createLinearGradient(x,y,X,Y);colors.forEach((a,i)=>Array.isArray(a)?g.addColorStop(...a):g.addColorStop(i/(colors.length-1),a));return g}
@@ -884,16 +888,26 @@ let openSections=new Set();
 function detail(k,t,body){
  return '<details data-section="'+k+'" '+(openSections.has(k)?'open':'')+'><summary>'+t+'</summary>'+body+'</details>'
 }
+const cardFormats=[
+ ['idol','韓星小卡',55,85],['pokemon','寶可夢卡',63,88],['original','原卡尺寸',64,89],['custom','自訂尺寸']
+];
+function cardDimensions(){
+ const options=cardFormats.map(([id,name,w,h])=>'<option value="'+id+'" '+(s.cardFormat===id?'selected':'')+'>'+name+(w?' · '+w+' × '+h+' mm':'')+'</option>').join('');
+ const input=(k,title,min,max)=>'<label>'+title+'（mm）<input type="number" inputmode="decimal" min="'+min+'" max="'+max+'" step="0.1" data-key="'+k+'" value="'+s[k]+'"></label>';
+ return '<div class="cardDimensions"><label class="subrow">小卡尺寸<select data-key="cardFormat">'+options+'</select></label>'+
+ (s.cardFormat==='custom'?'<div class="pair">'+input('cw','寬',20,s.slotW)+input('ch','高',25,s.slotH)+'</div><small>寬 20–'+s.slotW+' mm， 高 25–'+s.slotH+' mm</small>':'')+'</div>'
+}
 function cardPanel(){
  let l=s.card;
  return '<section class="group"><div class="heading"><h3>我的小卡</h3>'+(l.src?'<button class="link" data-act="restoreCard">換回範例</button>':'')+'</div>'+
  '<div class="photoPick"><canvas id="photo" width="126" height="192" aria-label="小卡預覽"></canvas><button data-act="photo">'+icon('Upload',17)+(l.src?'更換照片':'選擇照片')+'</button></div>'+
  '<p class="photoNote">支援 JPG、PNG、WebP，可直接拖入。照片只在本機處理，離開前請下載 PNG。</p>'+
+ cardDimensions()+
  (l.src?'<label class="subrow">照片配置<select data-key="card.fit">'+['cover','contain'].map((a,i)=>'<option value="'+a+'" '+(l.fit===a?'selected':'')+'>'+['填滿裁切','完整置入'][i]+'</option>').join('')+'</select></label>'+
  range('card.scale',l.scale,50,300,'縮放')+range('card.x',l.x,-100,100,'水平')+range('card.y',l.y,-100,100,'垂直')+'<button class="link" data-act="centerPhoto">重設照片位置</button>':'')+'</section>'
 }
 function photoPreview(){
- const a=$('photo');if(!a)return;
+ const a=$('photo');if(!a)return; a.width=Math.round(a.height*s.cw/s.ch);
  const c=a.getContext('2d');c.fillStyle='#f8f5ee';c.fillRect(0,0,a.width,a.height);stamp(c,'card',0,0,a.width,a.height)
 }
 function sidebar(){
@@ -956,6 +970,18 @@ panel.oninput=e=>{
 panel.onchange=e=>{
  if(Object.hasOwn(blessings,e.target.dataset.key)){setWords(e.target,e.target.value);editing=null;return}
  let el=e.target,k=el.dataset.key;if(!k)return;
+ if(k==='cardFormat'){
+  const [id,,w,h]=cardFormats.find(row=>row[0]===el.value);
+  before();s.cardFormat=id;if(w){s.cw=w;s.ch=h}
+  refresh();return
+ }
+ if(k==='cw'||k==='ch'){
+  const n=el.valueAsNumber;
+  const v=Number.isFinite(n)?Math.max(+el.min,Math.min(+el.max,Math.round(n*10)/10)):s[k];
+  el.value=v;
+  if(v!==s[k]){before();s[k]=v;photoPreview();queue()}
+  return
+ }
  if(el.type==='checkbox'||el.tagName==='SELECT'){before();writeKey(k,el.type==='checkbox'?el.checked:el.value)}
  else if(editing!==el){before();writeKey(k,el.type==='range'?+el.value:el.value)}
  editing=null;if(el.type==='range'){if(k.startsWith("card."))photoPreview();queue();return}refresh()
