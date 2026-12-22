@@ -189,13 +189,33 @@ function lettering(c){
  }
  c.restore()
 }
+let promptInk;
+function goldPrompt(c,im,x,y,w,h){
+ // Cache the supplied white lettering as black ink with antialiased edges.
+ if(!promptInk){
+  promptInk=mk(im.width,im.height);
+  const ctx=promptInk.getContext('2d');
+  ctx.drawImage(im,0,0);
+  const pixels=ctx.getImageData(0,0,im.width,im.height),d=pixels.data;
+  for(let i=0;i<d.length;i+=4){
+   d[i+3]=d[i]*d[i+3]/255;d[i]=19;d[i+1]=16;d[i+2]=10
+  }
+  ctx.putImageData(pixels,0,0)
+ }
+ const shift=.36*Math.sin(rad(ui.yaw))+.18*Math.sin(rad(ui.pitch));
+ const g=c.createLinearGradient(x+w*shift,y+h*.36,x+w*(1+shift),y+h*.64);
+ for(const [t,color] of [[0,'#bb8b36'],[.24,'#ebcd79'],[.39,'#fff0ad'],[.62,'#d6ac50'],[.77,'#c89c43'],[1,'#f6de8b']])g.addColorStop(t,color);
+ c.fillStyle=g;c.fillRect(x,y,w,h);
+ c.drawImage(promptInk,x,y,w,h)
+}
 function stamp(c,layer,x,y,w,h,r=0){
  const L=s[layer],vec=!L.src&&vectorArt[layer],im=loaded.get(L.src||samples[0]);if(!im&&!vec)return;
  let [a,b,u,v]=vec?(layer==='foil'?[0,0,die.D/die.scale,die.D/die.scale]:[0,0,192.76,56.69]):L.src?[0,0,im.width,im.height]:schemes[s.scheme].crop;
  let k=L.scale/100,f=L.fit==='contain'?Math.min(w/u,h/v):Math.max(w/u,h/v);
  let W=k*(L.fit==='stretch'?w:f*u),H=k*(L.fit==='stretch'?h:f*v);
  c.save();c.globalAlpha*=L.opacity/100;c.beginPath();c.roundRect(x,y,w,h,r);c.clip();
- if(vec){
+ if(layer==='card'&&!L.src){goldPrompt(c,im,x+(w-W)/2,y+(h-H)/2,W,H)}
+ else if(vec){
  c.translate(x+(w-W)/2+w*L.x/100,y+(h-H)/2+h*L.y/100);c.scale(W/u,H/v);
  c.strokeStyle=c.fillStyle='#040303';c.lineWidth=layer==='label'?.1:1;
  for(let i=0;i<vec.length;i++){
