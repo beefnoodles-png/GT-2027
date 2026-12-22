@@ -208,20 +208,20 @@ function goldPrompt(c,im,x,y,w,h){
  for(let i=0;i<=80;i++){
   const t=i/80,u=t-.56*yaw-.23*pitch;
   const band=(at,width)=>Math.exp(-.5*((u-at)/width)**2);
-  const light=32*band(.24,.19)+10*band(.18,.04)-23*band(.69,.23)+25*band(1.1,.18);
-  g.addColorStop(t,'rgb('+[202+light,171+light,105+light*1.16].map(Math.round).join(',')+')')
+  const light=38*band(.24,.18)+19*band(.18,.032)-31*band(.69,.21)+32*band(1.1,.17);
+  g.addColorStop(t,'rgb('+[202+light,171+light,105+light*1.28].map(Math.round).join(',')+')')
  }
  c.fillStyle=g;c.fillRect(x,y,w,h);
  const halo=c.createRadialGradient(x+w*(.7+yaw),y+h*(.14+pitch),0,x+w*(.7+yaw),y+h*(.14+pitch),w*.77);
  halo.addColorStop(0,'#fff5c967');halo.addColorStop(1,'#fff5c900');
  c.fillStyle=halo;c.fillRect(x,y,w,h);
  c.save();
- c.globalAlpha=.34;
+ c.globalAlpha=.28;
  c.translate(x+w,y);c.rotate(Math.PI/2);
  c.drawImage(foilCardGrain(),0,0,h,w);
  c.restore();
- metalTooth(c,x,y,w,h,s.cw,53,false);
- metalTooth(c,x,y,w,h,s.cw*.34,24,false);
+ metalTooth(c,x,y,w,h,s.cw,38,false);
+ metalTooth(c,x,y,w,h,s.cw*.34,16,false);
  c.drawImage(promptInk,x,y,w,h)
 }
 function stamp(c,layer,x,y,w,h,r=0){
